@@ -27,6 +27,8 @@ import com.metrolist.shared.generated.resources.blocked_artists_count
 import com.metrolist.shared.generated.resources.disliked_song
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.refetch_desc
+import com.metrolist.shared.generated.resources.playlist_transition_edit
+import com.metrolist.shared.generated.resources.playlist_transition_edit_desc
 import com.metrolist.shared.generated.resources.removed_dislike
 import com.metrolist.shared.generated.resources.share_song
 import com.metrolist.shared.generated.resources.song_updated
@@ -82,6 +84,7 @@ fun SongMenu(
     trailingPrimaryActions: List<PlayerMenuAction> = emptyList(),
     showEditAction: Boolean = true,
     onHideFromLibrary: (() -> Unit)? = null,
+    onEditTransition: (() -> Unit)? = null,
 ) {
     val suggestedToHostText = stringResource(Res.string.suggested_to_host)
 
@@ -207,6 +210,16 @@ fun SongMenu(
                             MetrolistIcons.Outlined.Refresh,
                             stringResource(Res.string.refetch),
                             stringResource(Res.string.refetch_desc),
+                        ) {
+                            it()
+                            onDismiss()
+                        }
+                    },
+                    onEditTransition?.let {
+                        PlayerMenuAction(
+                            MetrolistIcons.Outlined.Tune,
+                            stringResource(Res.string.playlist_transition_edit),
+                            stringResource(Res.string.playlist_transition_edit_desc),
                         ) {
                             it()
                             onDismiss()
