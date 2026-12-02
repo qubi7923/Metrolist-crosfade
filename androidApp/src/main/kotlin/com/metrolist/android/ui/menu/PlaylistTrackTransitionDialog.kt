@@ -27,13 +27,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.playlist_mix_crossfade_disabled
 import com.metrolist.shared.generated.resources.playlist_transition_duration
 import com.metrolist.shared.generated.resources.playlist_transition_editor_title
 import com.metrolist.shared.generated.resources.playlist_transition_incoming_gain
 import com.metrolist.shared.generated.resources.playlist_transition_midpoint
 import com.metrolist.shared.generated.resources.playlist_transition_outgoing_gain
 import com.metrolist.shared.generated.resources.playlist_transition_use_playlist_default
-import com.metrolist.shared.generated.resources.playlist_mix_crossfade_disabled
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.PlaylistTrackTransitionSettings
