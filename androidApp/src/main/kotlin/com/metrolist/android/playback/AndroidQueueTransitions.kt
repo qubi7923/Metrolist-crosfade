@@ -12,7 +12,6 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.playback.CrossfadeStyle
 import com.metrolist.shared.playback.PlaybackCrossfadeController
-import com.metrolist.shared.playback.PlaylistTrackTransitionSettings
 import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
