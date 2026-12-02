@@ -82,6 +82,7 @@ import com.metrolist.android.ui.components.SongMetadataRow
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
+import com.metrolist.android.ui.menu.PlaylistTrackTransitionDialog
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.utils.readPlaylistCover
 import com.metrolist.android.viewmodels.PlaylistViewModel
@@ -232,6 +233,8 @@ fun PlaylistScreen(
     val addToPlaylist = LocalPlaylistAdder.current
     var exportSongs by remember { mutableStateOf<List<SongItem>?>(null) }
     var selectedSongForMenu by remember { mutableStateOf<SongItem?>(null) }
+    var selectedSongMenuIndex by remember { mutableIntStateOf(-1) }
+    var selectedTransitionPair by remember { mutableStateOf<Pair<SongItem, SongItem>?>(null) }
     var showAddSongSheet by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -801,7 +804,10 @@ fun PlaylistScreen(
                             )
                         }
                     },
-                    onTrackMenuClick = { song, _ -> selectedSongForMenu = song },
+                    onTrackMenuClick = { song, index ->
+                        selectedSongForMenu = song
+                        selectedSongMenuIndex = index
+                    },
                     onTrackLongClick = { song ->
                         if (!reorderMode) selection.begin(occurrenceKey(song))
                     },
@@ -1282,11 +1288,35 @@ fun PlaylistScreen(
             )
         }
 
+        selectedTransitionPair?.let { (outgoingSong, incomingSong) ->
+            PlaylistTrackTransitionDialog(
+                playlistId = playlistId,
+                outgoingSong = outgoingSong,
+                incomingSong = incomingSong,
+                onDismiss = { selectedTransitionPair = null },
+            )
+        }
+
         PopupContent(selectedSongForMenu) { song ->
             SongMenu(
                 song = song,
                 isLiked = SongLikeState.isLiked(song.id),
-                onDismiss = { selectedSongForMenu = null },
+                onDismiss = {
+                    selectedSongForMenu = null
+                    selectedSongMenuIndex = -1
+                },
+                onEditTransition =
+                    displayedSongs.getOrNull(selectedSongMenuIndex + 1)
+                        ?.takeIf {
+                            selectedSongMenuIndex >= 0 &&
+                                displayedSongs.getOrNull(selectedSongMenuIndex)?.id == song.id &&
+                                searchQuery.isBlank()
+                        }
+                        ?.let { incomingSong ->
+                            {
+                                selectedTransitionPair = song to incomingSong
+                            }
+                        },
                 onStartRadio = { playerConnection?.startRadio(song) },
                 onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
                 onAddToQueue = { playerConnection?.addToQueue(song) },
