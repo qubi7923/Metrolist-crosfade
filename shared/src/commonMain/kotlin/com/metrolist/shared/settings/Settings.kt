@@ -160,6 +160,7 @@ import com.metrolist.shared.constants.PlayerConfigRemoteEtagKey
 import com.metrolist.shared.constants.PlayerConfigRemoteSourceUrlKey
 import com.metrolist.shared.constants.PlaylistCollectionSortingsKey
 import com.metrolist.shared.constants.PlaylistCrossfadeSettingsJsonKey
+import com.metrolist.shared.constants.PlaylistTrackTransitionSettingsJsonKey
 import com.metrolist.shared.constants.PlaylistEditLockKey
 import com.metrolist.shared.constants.PlaylistPickerSortDirectionKey
 import com.metrolist.shared.constants.PlaylistPickerSortKey
@@ -219,6 +220,7 @@ import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.CrossfadeStyle
 import com.metrolist.shared.playback.PlaylistCrossfadeSettings
+import com.metrolist.shared.playback.PlaylistTrackTransitionSettings
 import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -824,6 +826,7 @@ class Settings(
 
     private var playlistSongSortingsJson by preference(PlaylistSongSortingsKey, "{}")
     private var playlistCrossfadeSettingsJson by preference(PlaylistCrossfadeSettingsJsonKey, "{}")
+    private var playlistTrackTransitionSettingsJson by preference(PlaylistTrackTransitionSettingsJsonKey, "{}")
     private var playlistCollectionSortingsJson by preference(PlaylistCollectionSortingsKey, "{}")
     var visibleAutoPlaylists by preference("liked,downloaded,top,uploaded,cached")
     var likedSongsJson by preference("[]")
@@ -957,6 +960,50 @@ class Settings(
     private fun playlistCrossfadeSettings(): Map<String, PlaylistCrossfadeSettings> =
         runCatching { Json.decodeFromString<Map<String, PlaylistCrossfadeSettings>>(playlistCrossfadeSettingsJson) }
             .getOrDefault(emptyMap())
+
+    fun playlistTrackTransitionSettings(
+        playlistId: String,
+        outgoingSongId: String,
+        incomingSongId: String,
+    ): PlaylistTrackTransitionSettings? {
+        require(playlistId.isNotBlank())
+        require(outgoingSongId.isNotBlank())
+        require(incomingSongId.isNotBlank())
+        return playlistTrackTransitionSettings()[playlistTrackTransitionKey(playlistId, outgoingSongId, incomingSongId)]
+    }
+
+    fun setPlaylistTrackTransitionSettings(
+        playlistId: String,
+        outgoingSongId: String,
+        incomingSongId: String,
+        value: PlaylistTrackTransitionSettings?,
+    ) {
+        require(playlistId.isNotBlank())
+        require(outgoingSongId.isNotBlank())
+        require(incomingSongId.isNotBlank())
+        require(
+            value == null ||
+                (value.durationSeconds.isFinite() && value.durationSeconds in 1f..15f &&
+                    value.midpointProgress.isFinite() && value.midpointProgress in 0.1f..0.9f &&
+                    value.outgoingMidpointGain.isFinite() && value.outgoingMidpointGain in 0f..1f &&
+                    value.incomingMidpointGain.isFinite() && value.incomingMidpointGain in 0f..1f),
+        )
+        val settings = playlistTrackTransitionSettings()
+        val key = playlistTrackTransitionKey(playlistId, outgoingSongId, incomingSongId)
+        playlistTrackTransitionSettingsJson =
+            Json.encodeToString(if (value == null) settings - key else settings + (key to value))
+    }
+
+    private fun playlistTrackTransitionSettings(): Map<String, PlaylistTrackTransitionSettings> =
+        runCatching {
+            Json.decodeFromString<Map<String, PlaylistTrackTransitionSettings>>(playlistTrackTransitionSettingsJson)
+        }.getOrDefault(emptyMap())
+
+    private fun playlistTrackTransitionKey(
+        playlistId: String,
+        outgoingSongId: String,
+        incomingSongId: String,
+    ): String = listOf(playlistId, outgoingSongId, incomingSongId).joinToString(separator = "") { "${it.length}:$it" }
 
     fun librarySorting(filter: LibraryFilterType): LibrarySorting =
         librarySortingByFilter()[(filter.takeUnless { it == LibraryFilterType.DEFAULT } ?: LibraryFilterType.ALL).name]
