@@ -125,6 +125,47 @@ data class PlaylistCrossfadeSettings(
     val durationSeconds: Float,
 )
 
+/**
+ * Manual mix for one ordered pair of playlist tracks.
+ *
+ * The midpoint gains are independent, so the outgoing and incoming tracks do not
+ * have to follow a mirrored fade curve.
+ */
+@Serializable
+data class PlaylistTrackTransitionSettings(
+    val durationSeconds: Float = 6f,
+    val midpointProgress: Float = 0.5f,
+    val outgoingMidpointGain: Float = 0.5f,
+    val incomingMidpointGain: Float = 0.5f,
+)
+
+fun playbackTrackTransitionGains(
+    progress: Float,
+    settings: PlaylistTrackTransitionSettings,
+): Pair<Float, Float> {
+    if (!progress.isFinite() || progress <= 0f) return 1f to 0f
+    if (progress >= 1f) return 0f to 1f
+
+    val t = progress.coerceIn(0f, 1f)
+    val midpoint = settings.midpointProgress.takeIf(Float::isFinite)?.coerceIn(0.1f, 0.9f) ?: 0.5f
+    val outgoingMiddle = settings.outgoingMidpointGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0.5f
+    val incomingMiddle = settings.incomingMidpointGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0.5f
+
+    fun interpolate(
+        start: Float,
+        middle: Float,
+        end: Float,
+    ): Float =
+        if (t <= midpoint) {
+            start + (middle - start) * (t / midpoint)
+        } else {
+            middle + (end - middle) * ((t - midpoint) / (1f - midpoint))
+        }
+
+    return interpolate(1f, outgoingMiddle, 0f).coerceIn(0f, 1f) to
+        interpolate(0f, incomingMiddle, 1f).coerceIn(0f, 1f)
+}
+
 fun playbackCrossfadeGains(
     progress: Float,
     style: CrossfadeStyle = CrossfadeStyle.FADE,
