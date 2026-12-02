@@ -1,8 +1,16 @@
 package com.metrolist.android.ui.menu
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -11,6 +19,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.playlist_transition_duration
@@ -53,13 +67,68 @@ fun PlaylistTrackTransitionDialog(
     var incomingMidpointGain by remember(playlistId, outgoingSong.id, incomingSong.id) {
         mutableFloatStateOf(saved?.incomingMidpointGain ?: 0.5f)
     }
+    val outgoingColor = MaterialTheme.colorScheme.tertiary
+    val incomingColor = MaterialTheme.colorScheme.primary
+    val guideColor = MaterialTheme.colorScheme.outlineVariant
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.playlist_transition_editor_title)) },
         text = {
-            Column {
-                Text("${outgoingSong.title} → ${incomingSong.title}")
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "${outgoingSong.title} → ${incomingSong.title}",
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Canvas(Modifier.fillMaxWidth().height(104.dp)) {
+                    val midpoint = midpointProgress.coerceIn(0.1f, 0.9f)
+                    val xMidpoint = size.width * midpoint
+                    drawLine(
+                        color = guideColor,
+                        start = Offset(0f, size.height - 1.dp.toPx()),
+                        end = Offset(size.width, size.height - 1.dp.toPx()),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                    drawLine(
+                        color = guideColor.copy(alpha = 0.6f),
+                        start = Offset(xMidpoint, 0f),
+                        end = Offset(xMidpoint, size.height),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+
+                    fun curvePath(
+                        start: Float,
+                        middle: Float,
+                        end: Float,
+                    ): Path =
+                        Path().apply {
+                            for (step in 0..64) {
+                                val progress = step / 64f
+                                val gain =
+                                    if (progress <= midpoint) {
+                                        start + (middle - start) * (progress / midpoint)
+                                    } else {
+                                        middle + (end - middle) * ((progress - midpoint) / (1f - midpoint))
+                                    }
+                                val point = Offset(progress * size.width, (1f - gain) * size.height)
+                                if (step == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
+                            }
+                        }
+
+                    drawPath(
+                        path = curvePath(1f, outgoingMidpointGain, 0f),
+                        color = outgoingColor,
+                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                    drawPath(
+                        path = curvePath(0f, incomingMidpointGain, 1f),
+                        color = incomingColor,
+                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                }
                 Text(
                     stringResource(Res.string.playlist_transition_duration) +
                         ": ${durationSeconds.roundToInt()} s",
