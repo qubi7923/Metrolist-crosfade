@@ -827,6 +827,11 @@ class Settings(
     private var playlistSongSortingsJson by preference(PlaylistSongSortingsKey, "{}")
     private var playlistCrossfadeSettingsJson by preference(PlaylistCrossfadeSettingsJsonKey, "{}")
     private var playlistTrackTransitionSettingsJson by preference(PlaylistTrackTransitionSettingsJsonKey, "{}")
+    private val playlistTrackTransitionSettingsByKey: Map<String, PlaylistTrackTransitionSettings> by derivedStateOf {
+        runCatching {
+            Json.decodeFromString<Map<String, PlaylistTrackTransitionSettings>>(playlistTrackTransitionSettingsJson)
+        }.getOrDefault(emptyMap())
+    }
     private var playlistCollectionSortingsJson by preference(PlaylistCollectionSortingsKey, "{}")
     var visibleAutoPlaylists by preference("liked,downloaded,top,uploaded,cached")
     var likedSongsJson by preference("[]")
@@ -969,7 +974,7 @@ class Settings(
         require(playlistId.isNotBlank())
         require(outgoingSongId.isNotBlank())
         require(incomingSongId.isNotBlank())
-        return playlistTrackTransitionSettings()[playlistTrackTransitionKey(playlistId, outgoingSongId, incomingSongId)]
+        return playlistTrackTransitionSettingsByKey[playlistTrackTransitionKey(playlistId, outgoingSongId, incomingSongId)]
     }
 
     fun setPlaylistTrackTransitionSettings(
@@ -988,16 +993,11 @@ class Settings(
                     value.outgoingMidpointGain.isFinite() && value.outgoingMidpointGain in 0f..1f &&
                     value.incomingMidpointGain.isFinite() && value.incomingMidpointGain in 0f..1f),
         )
-        val settings = playlistTrackTransitionSettings()
+        val settings = playlistTrackTransitionSettingsByKey
         val key = playlistTrackTransitionKey(playlistId, outgoingSongId, incomingSongId)
         playlistTrackTransitionSettingsJson =
             Json.encodeToString(if (value == null) settings - key else settings + (key to value))
     }
-
-    private fun playlistTrackTransitionSettings(): Map<String, PlaylistTrackTransitionSettings> =
-        runCatching {
-            Json.decodeFromString<Map<String, PlaylistTrackTransitionSettings>>(playlistTrackTransitionSettingsJson)
-        }.getOrDefault(emptyMap())
 
     private fun playlistTrackTransitionKey(
         playlistId: String,
