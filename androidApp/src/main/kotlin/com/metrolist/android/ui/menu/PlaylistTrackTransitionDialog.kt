@@ -33,6 +33,7 @@ import com.metrolist.shared.generated.resources.playlist_transition_incoming_gai
 import com.metrolist.shared.generated.resources.playlist_transition_midpoint
 import com.metrolist.shared.generated.resources.playlist_transition_outgoing_gain
 import com.metrolist.shared.generated.resources.playlist_transition_use_playlist_default
+import com.metrolist.shared.generated.resources.playlist_mix_crossfade_disabled
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.PlaylistTrackTransitionSettings
@@ -83,6 +84,13 @@ fun PlaylistTrackTransitionDialog(
                     text = "${outgoingSong.title} → ${incomingSong.title}",
                     style = MaterialTheme.typography.titleSmall,
                 )
+                if (!settings.crossfadeEnabled) {
+                    Text(
+                        text = stringResource(Res.string.playlist_mix_crossfade_disabled),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 Canvas(Modifier.fillMaxWidth().height(104.dp)) {
                     val midpoint = midpointProgress.coerceIn(0.1f, 0.9f)
                     val xMidpoint = size.width * midpoint
