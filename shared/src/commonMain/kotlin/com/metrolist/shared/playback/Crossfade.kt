@@ -147,7 +147,7 @@ fun playbackTrackTransitionGains(
     if (progress >= 1f) return 0f to 1f
 
     val t = progress.coerceIn(0f, 1f)
-    val midpoint = settings.midpointProgress.takeIf(Float::isFinite)?.coerceIn(0.1f, 0.9f) ?: 0.5f
+    val midpoint = settings.midpointProgress.takeIf { it.isFinite() }?.coerceIn(0.1f, 0.9f) ?: 0.5f
     val outgoingMiddle = settings.outgoingMidpointGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0.5f
     val incomingMiddle = settings.incomingMidpointGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0.5f
 
