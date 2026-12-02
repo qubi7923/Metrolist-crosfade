@@ -2569,4 +2569,12 @@
     <string name="lyrics_editor_save_error">Nie udało się zapisać Twojego tekstu. Spróbuj ponownie przed opuszczeniem edytora.</string>
     <string name="lyrics_editor_limit_error">Ten tekst przekracza obsługiwany rozmiar. Twoja wersja robocza została zachowana. Skróć go przed wyeksportowaniem lub synchronizacją.</string>
     <string name="density_extra_large">Bardzo duża (150%)</string>
+    <string name="playlist_transition_edit">Edytuj przejście do następnego utworu</string>
+    <string name="playlist_transition_edit_desc">Ustaw własną krzywą głośności dla tej pary utworów</string>
+    <string name="playlist_transition_editor_title">Ręczne przejście</string>
+    <string name="playlist_transition_duration">Czas przejścia</string>
+    <string name="playlist_transition_midpoint">Moment środkowy przejścia</string>
+    <string name="playlist_transition_outgoing_gain">Głośność kończącego utworu w środku przejścia</string>
+    <string name="playlist_transition_incoming_gain">Głośność następnego utworu w środku przejścia</string>
+    <string name="playlist_transition_use_playlist_default">Użyj ustawień playlisty</string>
 </resources>
