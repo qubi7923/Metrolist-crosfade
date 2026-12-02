@@ -12,10 +12,12 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.playback.CrossfadeStyle
 import com.metrolist.shared.playback.PlaybackCrossfadeController
+import com.metrolist.shared.playback.PlaylistTrackTransitionSettings
 import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
 import com.metrolist.shared.playback.playbackCrossfadeGains
+import com.metrolist.shared.playback.playbackTrackTransitionGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.songsShareAlbum
 import com.metrolist.shared.settings.BlockedContent
@@ -134,6 +136,14 @@ internal class AndroidQueueTransitions(
                         ?: return@collect
                 val current = player.currentSong.value
                 val playlistMixSettings = queue.playlistId?.let(Settings.shared::playlistCrossfadeSettings)
+                val trackTransitionSettings =
+                    if (current != null) {
+                        queue.playlistId?.let { playlistId ->
+                            Settings.shared.playlistTrackTransitionSettings(playlistId, current.id, next.id)
+                        }
+                    } else {
+                        null
+                    }
                 val isGapless =
                     Settings.shared.crossfadeGapless && songsShareAlbum(current, next)
                 val crossfadeDurationMs =
@@ -142,7 +152,7 @@ internal class AndroidQueueTransitions(
                         preserveSameAlbumGapless = Settings.shared.crossfadeGapless,
                         sameAlbum = isGapless,
                         configuredDurationMs =
-                            ((playlistMixSettings?.durationSeconds ?: Settings.shared.crossfadeDuration) * 1_000f)
+                            ((trackTransitionSettings?.durationSeconds ?: playlistMixSettings?.durationSeconds ?: Settings.shared.crossfadeDuration) * 1_000f)
                                 .toLong()
                                 .coerceAtLeast(1_000L),
                         outgoingDurationMs = duration,
@@ -411,7 +421,12 @@ internal class AndroidQueueTransitions(
                     return@launch
                 }
                 val startPositionMs = player.getRealtimePositionMs()
+                val outgoingSong = player.currentSong.value ?: return@launch
                 val playlistMixSettings = queue.playlistId?.let(Settings.shared::playlistCrossfadeSettings)
+                val trackTransitionSettings =
+                    queue.playlistId?.let { playlistId ->
+                        Settings.shared.playlistTrackTransitionSettings(playlistId, outgoingSong.id, nextSong.id)
+                    }
                 val selectedCrossfadeStyle =
                     playlistMixSettings?.style
                         ?: CrossfadeStyle.entries.firstOrNull { it.name == Settings.shared.crossfadeStyle }
@@ -454,7 +469,9 @@ internal class AndroidQueueTransitions(
                                 outgoingHasEnded = crossfadeCompletionGuard.hasConsumedCompletion,
                             ),
                         )
-                    val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress, selectedCrossfadeStyle)
+                    val (outgoingGain, incomingGain) =
+                        trackTransitionSettings?.let { playbackTrackTransitionGains(progress, it) }
+                            ?: playbackCrossfadeGains(progress, selectedCrossfadeStyle)
                     player.setCrossfadeVolumes(outgoingGain * 100f, incomingGain * 100f)
                     crossfadeController.update(
                         progress = progress,
