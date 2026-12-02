@@ -236,6 +236,7 @@ val CollectionCoversKey = "collectionCoversJson"
 val PlaylistEditLockKey = "playlistEditLock"
 val PlaylistSongSortingsKey = "playlistSongSortingsJson"
 val PlaylistCrossfadeSettingsJsonKey = "playlistCrossfadeSettingsJson"
+val PlaylistTrackTransitionSettingsJsonKey = "playlistTrackTransitionSettingsJson"
 val PlaylistCollectionSortingsKey = "playlistCollectionSortingsJson"
 
 val LibraryViewsByFilterKey = "library_views_by_filter"
