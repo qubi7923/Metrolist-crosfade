@@ -1306,17 +1306,18 @@ fun PlaylistScreen(
                     selectedSongMenuIndex = -1
                 },
                 onEditTransition =
-                    displayedSongs.getOrNull(selectedSongMenuIndex + 1)
-                        ?.takeIf {
-                            selectedSongMenuIndex >= 0 &&
-                                displayedSongs.getOrNull(selectedSongMenuIndex)?.id == song.id &&
-                                searchQuery.isBlank()
+                    if (
+                        selectedSongMenuIndex >= 0 &&
+                            selectedSongMenuIndex + 1 < displayedSongs.size &&
+                            displayedSongs[selectedSongMenuIndex].id == song.id &&
+                            searchQuery.isBlank()
+                    ) {
+                        {
+                            selectedTransitionPair = song to displayedSongs[selectedSongMenuIndex + 1]
                         }
-                        ?.let { incomingSong ->
-                            {
-                                selectedTransitionPair = song to incomingSong
-                            }
-                        },
+                    } else {
+                        null
+                    },
                 onStartRadio = { playerConnection?.startRadio(song) },
                 onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
                 onAddToQueue = { playerConnection?.addToQueue(song) },
