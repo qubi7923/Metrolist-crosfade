@@ -1308,9 +1308,9 @@ fun PlaylistScreen(
                 onEditTransition =
                     if (
                         selectedSongMenuIndex >= 0 &&
-                            selectedSongMenuIndex + 1 < displayedSongs.size &&
-                            displayedSongs[selectedSongMenuIndex].id == song.id &&
-                            searchQuery.isBlank()
+                        selectedSongMenuIndex + 1 < displayedSongs.size &&
+                        displayedSongs[selectedSongMenuIndex].id == song.id &&
+                        searchQuery.isBlank()
                     ) {
                         {
                             selectedTransitionPair = song to displayedSongs[selectedSongMenuIndex + 1]
