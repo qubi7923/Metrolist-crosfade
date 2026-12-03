@@ -3,10 +3,10 @@ package com.metrolist.android.ui.menu
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -19,13 +19,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.playlist_mix_crossfade_disabled
 import com.metrolist.shared.generated.resources.playlist_transition_duration
@@ -34,6 +33,7 @@ import com.metrolist.shared.generated.resources.playlist_transition_incoming_gai
 import com.metrolist.shared.generated.resources.playlist_transition_midpoint
 import com.metrolist.shared.generated.resources.playlist_transition_outgoing_gain
 import com.metrolist.shared.generated.resources.playlist_transition_use_playlist_default
+import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.PlaylistTrackTransitionSettings
@@ -49,13 +49,15 @@ fun PlaylistTrackTransitionDialog(
     onDismiss: () -> Unit,
 ) {
     val settings = Settings.shared
-    val saved = remember(playlistId, outgoingSong.id, incomingSong.id) {
-        settings.playlistTrackTransitionSettings(playlistId, outgoingSong.id, incomingSong.id)
-    }
-    val defaultDuration = remember(playlistId) {
-        (settings.playlistCrossfadeSettings(playlistId)?.durationSeconds ?: settings.crossfadeDuration)
-            .coerceIn(1f, 15f)
-    }
+    val saved =
+        remember(playlistId, outgoingSong.id, incomingSong.id) {
+            settings.playlistTrackTransitionSettings(playlistId, outgoingSong.id, incomingSong.id)
+        }
+    val defaultDuration =
+        remember(playlistId) {
+            (settings.playlistCrossfadeSettings(playlistId)?.durationSeconds ?: settings.crossfadeDuration)
+                .coerceIn(1f, 15f)
+        }
     var durationSeconds by remember(playlistId, outgoingSong.id, incomingSong.id) {
         mutableFloatStateOf(saved?.durationSeconds ?: defaultDuration)
     }
@@ -186,12 +188,13 @@ fun PlaylistTrackTransitionDialog(
                         playlistId = playlistId,
                         outgoingSongId = outgoingSong.id,
                         incomingSongId = incomingSong.id,
-                        value = PlaylistTrackTransitionSettings(
-                            durationSeconds = durationSeconds.roundToInt().toFloat(),
-                            midpointProgress = midpointProgress,
-                            outgoingMidpointGain = outgoingMidpointGain,
-                            incomingMidpointGain = incomingMidpointGain,
-                        ),
+                        value =
+                            PlaylistTrackTransitionSettings(
+                                durationSeconds = durationSeconds.roundToInt().toFloat(),
+                                midpointProgress = midpointProgress,
+                                outgoingMidpointGain = outgoingMidpointGain,
+                                incomingMidpointGain = incomingMidpointGain,
+                            ),
                     )
                     onDismiss()
                 },
