@@ -152,12 +152,10 @@ internal class AndroidQueueTransitions(
                         sameAlbum = isGapless,
                         configuredDurationMs =
                             (
-                                (
-                                    trackTransitionSettings?.durationSeconds
-                                        ?: playlistMixSettings?.durationSeconds
-                                        ?: Settings.shared.crossfadeDuration
-                                ) * 1_000f
-                            ).toLong().coerceAtLeast(1_000L),
+                                trackTransitionSettings?.durationSeconds
+                                    ?: playlistMixSettings?.durationSeconds
+                                    ?: Settings.shared.crossfadeDuration
+                            ).times(1_000f).toLong().coerceAtLeast(1_000L),
                         outgoingDurationMs = duration,
                         incomingDurationMs = next.duration?.times(1_000L) ?: duration,
                     )
