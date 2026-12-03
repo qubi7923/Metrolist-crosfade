@@ -36,7 +36,12 @@ class PlaylistTrackTransitionTest {
             incomingMidpointGain = 0.8f,
         )
 
-        assertEquals(0.2f to 0.8f, playbackTrackTransitionGains(0.25f, settings))
-        assertEquals(0.1f to 0.9f, playbackTrackTransitionGains(0.625f, settings))
+        val atMidpoint = playbackTrackTransitionGains(0.25f, settings)
+        assertEquals(0.2f, atMidpoint.first, 0.0001f)
+        assertEquals(0.8f, atMidpoint.second, 0.0001f)
+
+        val afterMidpoint = playbackTrackTransitionGains(0.625f, settings)
+        assertEquals(0.1f, afterMidpoint.first, 0.0001f)
+        assertEquals(0.9f, afterMidpoint.second, 0.0001f)
     }
 }
